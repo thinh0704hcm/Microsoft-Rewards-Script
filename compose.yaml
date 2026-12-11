@@ -6,6 +6,7 @@ services:
         container_name: microsoft-rewards-script
         restart: unless-stopped
         stop_grace_period: 60s
+        network_mode: host
         volumes:
             - ./config:/usr/src/microsoft-rewards-script/config
             - ./diagnostics:/usr/src/microsoft-rewards-script/diagnostics
@@ -50,7 +51,7 @@ services:
             # Block browser image/video/audio requests to reduce transferred media bytes.
             #CONFIG_EXPERIMENTAL_BLOCK_MEDIA: 'false'
             # Report the Edge browsing streak in the background (experimental).
-            #CONFIG_EXPERIMENTAL_EDGE_BROWSING: 'false'
+            CONFIG_EXPERIMENTAL_EDGE_BROWSING: 'true'
             # Only enable for a TLS-intercepting proxy whose certificate cannot be trusted normally.
             #CONFIG_PROXY_IGNORE_CERTIFICATE_ERRORS: 'false'
             #... add additional configuration overrides as needed
@@ -69,3 +70,9 @@ services:
 
         security_opt:
             - no-new-privileges:true
+
+        logging:
+            driver: json-file
+            options:
+                max-size: '10m'
+                max-file: '3'

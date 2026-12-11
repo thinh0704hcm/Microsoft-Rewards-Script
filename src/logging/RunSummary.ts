@@ -3,6 +3,7 @@ import type { AccountStats } from '../core/RunTypes'
 import type { Logger } from './Logger'
 import { activityKey, summarizeCompletion, summarizeRunCompletion } from '../rewards/shared/ActivityCompletion'
 import { sanitizeLogMessage } from './LogMessage'
+import { recordRewardResult } from '../util/RewardsLedger'
 
 type SummaryContext = Pick<BotContext, 'logger' | 'userData' | 'activityResults' | 'accountIssues'>
 
@@ -81,4 +82,20 @@ export function logAccountResult(context: SummaryContext, stats: AccountStats): 
             completion: stats.completion
         }
     )
+
+    if (status === 'skipped') {
+        recordRewardResult(stats.email, {
+            status: 'bot_warning',
+            ...(pointsKnown ? { balance: stats.finalPoints } : {})
+        })
+    } else if (/suspend/i.test(stats.error ?? '')) {
+        recordRewardResult(stats.email, { status: 'suspended' })
+    } else if (status === 'completed' || status === 'partial') {
+        recordRewardResult(stats.email, {
+            status: 'ok',
+            ...(pointsKnown ? { balance: stats.finalPoints } : {})
+        })
+    } else {
+        recordRewardResult(stats.email, { status: 'error' })
+    }
 }
